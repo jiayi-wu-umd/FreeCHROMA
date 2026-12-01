@@ -1,0 +1,10 @@
+{
+  "foreground": "foreground.mp4",
+  "mask": "mask",
+  "references": [
+    "references/0.png",
+    "references/1.png"
+  ],
+  "prompt": "Handheld medium shot on a wide-ish lens (roughly 28–35mm), deep focus keeping vehicle, barn and olive rows legible. The operator walks backward while panning slightly left, retreating as the subject advances so framing holds waist-up, then loosens to a fuller medium; small vertical bobs and micro-corrections betray shoulder-mounted work, and the SUV shifts progressively toward frame right against the background. A wide gravel forecourt of grey-beige flinty stones beside a dry-stone barn in olive hill country, low late-afternoon sun under a warm amber sky thinned by haze. A squat stone barn with terracotta pantiles and a blue plank door stands at left behind a crumbling limestone terrace wall topped with dusty rosemary. As the shot progresses, silvery olive rows and a rusted wire fence open at right, with hazy blue ridgelines behind. Sneakers press into the loose gravel, printing long soft-edged shadows that stretch down-frame and to the left, matching the vehicle's own shadow under its sills. The low sun at right skims subject and bodywork alike; warm amber bounce off pale stone and dust lifts the shirt's underside. The body occludes the SUV's rear door, then clears it as they walk forward, and the vehicle slides behind them with correct parallax against the olive rows. Loose tee sleeves and trouser fabric sway with each step and a light breeze stirs the olive trees. No smoke, fire or precipitation; sunlight stays constant and low, with slight haze on the distant ridges.",
+  "seed": 42
+}

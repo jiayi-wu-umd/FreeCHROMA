@@ -1,0 +1,35 @@
+# Patterns that start with "/" apply to the repository root only. This matters:
+# videox_fun/models/ and videox_fun/dist/ are source packages and must stay tracked.
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.eggs/
+.venv/
+/venv/
+/env/
+
+# Model weights (downloaded separately, see README)
+/models/
+*.safetensors
+*.pth
+
+# Results
+/outputs/
+*.partial.mp4
+
+# Caches
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,9 @@
+{
+  "foreground": "foreground.mp4",
+  "mask": "mask",
+  "references": [
+    "references/0.png"
+  ],
+  "prompt": "Wide to medium-wide tracking shot on a roughly 35mm lens, deep focus with a mild handheld float. The camera runs behind the trio at their pace, low and rising slightly, then pushes in and tilts up as they mount the ledge, so the skyline and checkered lip sweep down the frame and the figures loom against open sky. Outdoor concrete skatepark under a cloudless pale blue sky: banked bowl walls with black-and-white checkerboard trim, cracked pale slab floor, a low ledge at the top. Behind it a trimmed green hedge, leafy trees, a grey corrugated industrial building with roof vents, and a slim lamppost. Bright midday-to-late-afternoon sun. Shoes slap and grip the sloping concrete, bodies leaning into the incline as they climb; long hard-edged shadows rake diagonally forward across the slab and rise onto the bowl wall, matching the low sun behind camera. The ledge progressively occludes their legs as they reach the lip; scale and eyeline sit consistently within the park. Hair and the loose shirt tails flutter with the running motion; sunlight stays constant and harsh, hedge foliage barely stirs. No smoke, dust or water; nothing changes state beyond the shifting shadows cast by the movers.",
+  "seed": 42
+}

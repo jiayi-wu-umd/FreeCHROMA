@@ -1,0 +1,236 @@
+<div align="center">
+
+# FreeCHROMA: Generative Chroma Keying from Unaligned Background References
+
+<p>
+  <a href="https://jiayi-wu-leo.github.io/">Jiayi Wu</a><sup>1</sup> &nbsp;·&nbsp;
+  <a href="https://tianfwang.github.io/">Tianfu Wang</a><sup>1</sup> &nbsp;·&nbsp;
+  <a href="https://sites.ecse.rpi.edu/~cvrl/zhaor/">Rui Zhao</a><sup>2</sup> &nbsp;·&nbsp;
+  <a href="https://florianschiffers.com/">Florian Schiffers</a><sup>2</sup> &nbsp;·&nbsp;
+  <a href="https://www.zhiminc.website/">Zhimin Chen</a><sup>2</sup> &nbsp;·&nbsp;
+  <a href="https://robotics.umd.edu/clark/faculty/1168/Cornelia-Ferm%C3%BCller">Cornelia Fermüller</a><sup>1</sup> &nbsp;·&nbsp;
+  <a href="https://yezhouyang.engineering.asu.edu/">Yezhou Yang</a><sup>3</sup> &nbsp;·&nbsp;
+  <a href="https://www.cs.umd.edu/people/metzler">Christopher Metzler</a><sup>1</sup> &nbsp;·&nbsp;
+  <a href="https://robotics.umd.edu/clark/faculty/350/Yiannis-Aloimonos">Yiannis Aloimonos</a><sup>1</sup>
+</p>
+
+<sup>1</sup>**University of Maryland, College Park** &nbsp;·&nbsp; <sup>2</sup>**Amazon**<sup>†</sup> &nbsp;·&nbsp; <sup>3</sup>**Arizona State University**
+
+<sup>†</sup>This work is unrelated to the authors' positions at Amazon.
+
+[![Project Page](https://img.shields.io/badge/Project-Page-yellow?logo=data:image/svg%2Bxml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ5ZWxsb3ciIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCIvPjxsaW5lIHgxPSIyIiB5MT0iMTIiIHgyPSIyMiIgeTI9IjEyIi8+PHBhdGggZD0iTTEyIDJhMTUuMyAxNS4zIDAgMCAxIDQgMTAgMTUuMyAxNS4zIDAgMCAxLTQgMTAgMTUuMyAxNS4zIDAgMCAxLTQtMTAgMTUuMyAxNS4zIDAgMCAxIDQtMTB6Ii8+PC9zdmc+)](https://jiayi-wu-leo.github.io/freechroma/)
+[![Paper](https://img.shields.io/badge/Paper-arXiv-b31b1b?logo=arxiv&logoColor=red)](https://arxiv.org/abs/2610.14445)
+[![Hugging Face](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Model-blue)](https://huggingface.co/JiayiWuLeo/FreeCHROMA)
+[![Code](https://img.shields.io/badge/Code-GitHub-181717?logo=github)](https://github.com/jiayi-wu-umd/FreeCHROMA)
+
+</div>
+
+---
+
+> **TL;DR** — FreeCHROMA is a generative chroma keying model. Given a masked foreground
+> video and one to three *unaligned* background reference images, it composites the
+> foreground performance into the referenced environment, preserving foreground identity,
+> motion and fine details while generating a spatiotemporally coherent background.
+> Harmonization happens within the same generation process, without a separate relighting
+> stage, and optional text helps with complex spatial relationships and camera behavior.
+
+<div align="center">
+<img src="assets/teaser_figure.jpg" alt="FreeCHROMA teaser" width="100%">
+</div>
+
+This repository contains the inference code. The model weights are hosted on
+[Hugging Face](https://huggingface.co/JiayiWuLeo/FreeCHROMA).
+
+## Installation
+
+```bash
+git clone https://github.com/jiayi-wu-umd/FreeCHROMA.git
+cd FreeCHROMA
+
+conda create -n freechroma python=3.10 -y
+conda activate freechroma
+pip install -r requirements.txt
+```
+
+If you need a specific CUDA build of PyTorch, install it first by following the
+instructions on [pytorch.org](https://pytorch.org/get-started/locally/). `flash-attn` is
+optional and is used automatically when it is installed.
+
+Tested on Linux with Python 3.10 and PyTorch 2.11.
+
+## Model weights
+
+Download the base model and the FreeCHROMA weights into `models/`:
+
+```bash
+hf download alibaba-pai/Wan2.2-Fun-A14B-Control --local-dir models/Wan2.2-Fun-A14B-Control
+hf download JiayiWuLeo/FreeCHROMA --local-dir models/FreeCHROMA
+```
+
+Expected layout:
+
+```
+models/
+├── Wan2.2-Fun-A14B-Control/
+│   ├── high_noise_model/        config.json, diffusion_pytorch_model.safetensors
+│   ├── low_noise_model/         config.json, diffusion_pytorch_model.safetensors
+│   ├── Wan2.1_VAE.pth
+│   ├── models_t5_umt5-xxl-enc-bf16.pth
+│   └── google/umt5-xxl/
+└── FreeCHROMA/
+    ├── config.json
+    ├── freechroma_high_noise.safetensors
+    └── freechroma_low_noise.safetensors
+```
+
+## Quick start
+
+Give the inputs of a shot directly on the command line:
+
+```bash
+python inference.py \
+    --base_model models/Wan2.2-Fun-A14B-Control \
+    --weights models/FreeCHROMA \
+    --foreground shot.mp4 --mask shot_mask/ \
+    --references place_a.jpg place_b.jpg \
+    --prompt "The camera follows her as she walks to the window ..." \
+    --output outputs
+```
+
+This writes `outputs/shot_edited.mp4`.
+
+| Argument | Meaning |
+|---|---|
+| `--foreground` | video of the performance, 16 fps. The original shot or an already keyed one: pixels outside the mask are ignored |
+| `--mask` | one binary mask per frame, as a directory of frame images or a video; white is foreground |
+| `--references` | one to three images of the target environment |
+| `--prompt` | the text prompt: written by you, or generated by a VLM from the foreground video and the references. Not meant to be left empty |
+
+<details>
+<summary>Options of <code>inference.py</code> (also shown by <code>python inference.py --help</code>)</summary>
+
+| Option | Default | Meaning |
+|---|---|---|
+| `--foreground`, `--mask`, `--references`, `--prompt` | | the inputs of one shot, see above |
+| `--input` | | for [batch inference](#batch-inference): a directory of job directories; a single job directory or json file also works |
+| `--output` | | directory for the results |
+| `--base_model`, `--weights` | | the two model folders |
+| `--seed` | 42 | seed of the initial noise; in batch inference it overrides the seeds of the `job.json` files |
+| `--height`, `--width` | 720, 1280 | working resolution, multiples of 16; the model was trained at 720×1280 |
+| `--num_frames` | 81 | frames to generate, of the form `4k + 1` |
+| `--steps` | 25 | denoising steps |
+| `--guidance_scale` | 4.5 | classifier-free guidance on the text prompt; values up to 1 disable it |
+| `--fps` | 16 | frame rate of the saved videos |
+| `--expert_swap` | `auto` | `on` keeps only the expert in use (high-noise or low-noise) on the GPU, which fits 80 GB cards; `off` keeps both there; `auto` picks `on` for GPUs with less than 100 GB |
+| `--save_grid` | | also save the inputs next to the result |
+| `--overwrite` | | redo jobs whose result already exists |
+
+</details>
+
+## Batch inference
+
+To run many shots in one call, with the model loaded once, give each shot its own
+directory with a `job.json` and pass the parent directory as `--input`:
+
+```
+jobs/
+├── shot_a/
+│   ├── job.json
+│   ├── foreground.mp4
+│   ├── mask/
+│   └── references/
+└── shot_b/
+    └── ...
+```
+
+```bash
+python inference.py \
+    --base_model models/Wan2.2-Fun-A14B-Control \
+    --weights models/FreeCHROMA \
+    --input jobs --output outputs
+```
+
+A `job.json` names the inputs of one shot, with paths relative to its directory:
+
+```json
+{
+  "foreground": "foreground.mp4",
+  "mask": "mask",
+  "references": ["references/0.png", "references/1.png"],
+  "prompt": "The camera retreats ahead of him as he walks along the quay ...",
+  "seed": 42
+}
+```
+
+`foreground`, `mask`, `references` and `prompt` are the inputs described under
+[Quick start](#quick-start); `seed` is optional (default 42). The results are named after
+the job directories: `shot_a_edited.mp4`, `shot_b_edited.mp4`.
+
+## Examples
+
+`examples/` holds three jobs, with one, two and three background references:
+
+<div align="center">
+<img src="assets/examples.jpg" alt="The three examples: foreground, background references and result" width="100%">
+</div>
+
+Each row shows the keyed foreground, the background references and three frames of the result.
+
+Run them as a batch:
+
+```bash
+python inference.py \
+    --base_model models/Wan2.2-Fun-A14B-Control \
+    --weights models/FreeCHROMA \
+    --input examples --output outputs
+```
+
+or a single one with `--input examples/skatepark`.
+
+## Preparing your own inputs
+
+1. **Foreground video.** Cut the shot to about five seconds and re-sample it to 16 fps
+   (`ffmpeg -i in.mp4 -r 16 out.mp4`). Any resolution works; 1280×720 is used as it is,
+   other sizes are scaled to cover 1280×720 and centre-cropped.
+2. **Foreground mask.** Segment what should be kept in every frame with a video
+   segmentation or matting tool and save one PNG per frame. Include the objects the
+   performer holds or touches. Leave out the old environment, including the shadows the
+   foreground casts on it.
+3. **Background references.** Pick one to three images of the same place, without people
+   in them. With a moving camera, references from different viewpoints give the model
+   more of the place to work with.
+4. **Prompt.** Describe the camera, the environment and its light, how the foreground
+   sits in it (what it stands on or touches, where the light comes from), and secondary
+   motion. The appearance of the foreground itself need not be described. If you have no
+   such details to specify, do not leave the prompt empty: have a VLM generate a
+   reasonable, concise caption from the foreground video and the background references.
+   Prompts are cut at 512 tokens.
+
+## Acknowledgements
+
+FreeCHROMA is built on [Wan2.2](https://github.com/Wan-Video/Wan2.2) and its
+[Wan2.2-Fun-A14B-Control](https://huggingface.co/alibaba-pai/Wan2.2-Fun-A14B-Control)
+variant, and this repository includes a small part of
+[VideoX-Fun](https://github.com/aigc-apps/VideoX-Fun) (see [NOTICE](NOTICE)). The
+training data is constructed from [HumanVid](https://humanvid.github.io/) and
+[OpenVidHD](https://huggingface.co/datasets/nkp37/OpenVid-1M). We thank the authors of
+these projects for making their work available.
+
+## License
+
+The code is released under the [Apache License 2.0](LICENSE). Third-party components are
+listed in [NOTICE](NOTICE). The FreeCHROMA weights are a derivative adapter for
+Wan2.2-Fun-A14B-Control and require the base model, which is distributed by its authors
+under its own license. The example media contain or are derived from videos of third-party
+sources and remain subject to the terms of those sources.
+
+## Citation
+
+```bibtex
+@article{wu2026freechroma,
+title={FreeCHROMA: Generative Chroma Keying from Unaligned Background References},
+author={Wu, Jiayi and Wang, Tianfu and Zhao, Rui and Schiffers, Florian and Chen, Zhimin and Fermuller, Cornelia and Yang, Yezhou and Metzler, Christopher and Aloimonos, Yiannis},
+journal={arXiv preprint arXiv:2610.14445},
+year={2026}
+}
+```

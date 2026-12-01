@@ -1,0 +1,11 @@
+{
+  "foreground": "foreground.mp4",
+  "mask": "mask",
+  "references": [
+    "references/0.png",
+    "references/1.png",
+    "references/2.png"
+  ],
+  "prompt": "Medium two-shot on a moderately wide lens, deep-ish focus with the city softly falling off; framing keeps both figures at the frame edges with sky between. The camera arcs slowly rightward and slightly lower around the pair, so the plaid-coated figure rotates from profile toward back view while the classical facade and streetlamps slide leftward behind them; handheld micro-drift and a gentle rise near the end. An open elevated stone promenade in a coastal town behind a dark wrought-iron railing of slim vertical bars, with a cobbled lane, low kerb, oleander bushes, wind-shaken olive trees and a stone quay above turquoise harbour water below. An ochre-plastered townhouse with green shutters, a terracotta roof and an iron balcony sits at right; a curved cast-iron lamp post rises against a deep blue sky with thin scattered clouds. Late afternoon, clear and breezy. Both stand planted on the worn limestone paving, one leaning close to the iron railing whose vertical bars pass behind their torsos and partly occlude the basket. Low golden sun from the right rims their hair and cheeks and casts long warm-edged shadows stretching left across the stone at their feet; the same amber light glows on the ochre plaster and the railing equally. Breeze that stirs the olive branches also whips their hair across their faces. Sunglasses catch small reflections of the sky and the glinting harbour, and the townhouse drifts behind them as they shift. Steady breeze lifts and tangles both heads of hair and flutters coat hems; roadside foliage sways; sky clouds and glare stay constant, with occasional bright bloom on the lens edges. No smoke, water or state changes.",
+  "seed": 42
+}

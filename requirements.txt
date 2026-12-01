@@ -1,0 +1,32 @@
+# FreeCHROMA -- inference requirements.
+#
+# The lower bounds are the versions this code was tested with (Python 3.10, Linux,
+# PyTorch built for CUDA 12.8). Earlier versions may work but have not been tried.
+#
+#   pip install -r requirements.txt
+
+# --- model ---------------------------------------------------------------------
+torch>=2.11.0
+torchvision>=0.26.0
+diffusers>=0.37.1
+transformers>=5.4.0             # tokenizer of the umT5-XXL text encoder
+peft>=0.18.1                    # LoRA layers of the two experts
+accelerate>=1.13.0              # low-memory weight loading in videox_fun
+safetensors>=0.7.0
+sentencepiece>=0.2.1
+ftfy>=6.3.1
+# Imported by videox_fun/models/attention_kernel.py when the package is imported. The
+# Linux builds of PyTorch already depend on it, so this line normally installs nothing.
+triton>=3.6.0; platform_system == "Linux"
+
+# --- data and video i/o ----------------------------------------------------------
+numpy>=2.2.6
+einops>=0.8.2
+omegaconf>=2.3.0
+opencv-python>=4.13.0.92
+Pillow>=12.1.1
+imageio[ffmpeg]>=2.37.3         # mp4 writing
+
+# --- optional ----------------------------------------------------------------------
+# flash-attn (tested with 2.8.3) is used automatically by the attention layers when it
+# is installed (GPU only); without it PyTorch's scaled_dot_product_attention is used.
